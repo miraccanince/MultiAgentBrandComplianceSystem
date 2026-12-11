@@ -103,22 +103,6 @@ Endpoints: `GET /health`, `POST /analyze`, and interactive docs at `/docs`. Run 
 | `LOG_DIR` | `logs` | Log directory |
 | `PORT`, `ENV` | `8000`, `production` | API port; `ENV=development` enables reload |
 
-## Layout
-
-```
-src/brand_compliance/
-  agents/            workflow node functions: rule_extractor, compliance_checker, correction_suggester
-  graph.py           LangGraph workflow
-  rule_editor.py     rules <-> editable table rows
-  models.py, config.py, utils.py, logging_config.py
-  api.py, main.py    FastAPI app and entry point
-  feedback_store.py, ml_trainer.py   SQLite ratings and classifier
-  report_generator.py                PDF and JSON export
-dashboard.py         Streamlit UI
-evaluation/          frozen ads, labels and a small scoring script
-samples/  tests/
-```
-
 ## Design notes
 
 Two components were evaluated and removed. An LLM verdict for each non-exact rule flagged four of the seven LLM-judged rules in every one of the 12 ads, including compliant ones. Qdrant retrieval and a BART-MNLI filter did not change which relevant rules were checked: on an 18-rule extraction, retrieval returned 15 rules and kept every rule with an expected violation, and BART scored every rule below 0.12 and removed none. Both findings come from single runs on this sample.

@@ -97,6 +97,7 @@ with st.sidebar:
 st.divider()
 
 # ── Main UI ────────────────────────────────────────────────────────────────
+st.subheader("Step 1: Upload brand guidelines")
 pdf_file = st.file_uploader("Brand Guidelines PDF", type=["pdf"])
 
 if st.button("Extract Rules", disabled=not pdf_file):
@@ -117,8 +118,10 @@ if st.button("Extract Rules", disabled=not pdf_file):
         os.unlink(tmp_path)
 
 edited_rows = []
-if "rule_rows" in st.session_state:
-    st.subheader("Review rules and checks")
+st.subheader("Step 2: Review the extracted rules")
+if "rule_rows" not in st.session_state:
+    st.caption("Upload a PDF and click \"Extract Rules\" in Step 1 to see the rules here.")
+else:
     st.caption(
         "Only rules with an exact check are evaluated. Set a check for a rule to have it enforced: "
         "forbidden_words (comma separated list), required_text (exact text, anywhere or on the last line) "
@@ -141,11 +144,15 @@ if "rule_rows" in st.session_state:
     )
     edited_rows = edited.to_dict("records") if hasattr(edited, "to_dict") else list(edited)
 
+st.subheader("Step 3: Enter the advertisement text")
 ad_text = st.text_area("Advertisement Text", height=150,
                        placeholder="Enter the ad copy you want to check...")
 
+st.subheader("Step 4: Check compliance")
 run = st.button("Check Compliance", type="primary",
                 disabled=not (edited_rows and ad_text.strip()))
+if not (edited_rows and ad_text.strip()):
+    st.caption("Complete the steps above (extracted rules and ad text) to enable this button.")
 
 if run:
     # Reset per-violation feedback state on new run
@@ -215,6 +222,7 @@ if "last_report" in st.session_state:
     session_id  = st.session_state["last_session_id"]
 
     st.divider()
+    st.subheader("Step 5: Results")
 
     checked = report.checks_evaluated
     col1, col2, col3 = st.columns(3)
